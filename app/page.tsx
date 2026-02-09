@@ -12,9 +12,9 @@ import {
   X,
 } from "lucide-react";
 
-import Particles from "react-tsparticles";
-import type { Engine } from "tsparticles-engine";
-import { loadFull } from "tsparticles";
+import Particles from "@tsparticles/react";
+import { loadSlim } from "@tsparticles/slim";
+import type { Engine } from "@tsparticles/engine";
 
 export default function Home() {
   const [loading, setLoading] = useState(true);
@@ -27,7 +27,7 @@ export default function Home() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const roles = [
-    "UI/UX Enthusiast",
+    "UI/UX Designer",
     "Frontend Developer",
     "React Developer",
     "Backend Developer",
@@ -39,12 +39,12 @@ export default function Home() {
 
   // Particles Init
   const particlesInit = useCallback(async (engine: Engine) => {
-    await loadFull(engine);
+    await loadSlim(engine);
   }, []);
 
   // Welcome Loader
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2500);
+    const timer = setTimeout(() => setLoading(false), 2200);
     return () => clearTimeout(timer);
   }, []);
 
@@ -52,7 +52,7 @@ export default function Home() {
   useEffect(() => {
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % roles.length);
-    }, 2000);
+    }, 1800);
 
     return () => clearInterval(interval);
   }, []);
@@ -67,7 +67,7 @@ export default function Home() {
       const progress = (scrollTop / docHeight) * 100;
       setScrollProgress(progress);
 
-      setShowScrollTop(scrollTop > 300);
+      setShowScrollTop(scrollTop > 350);
 
       const sections = ["home", "about", "skills", "projects", "contact"];
 
@@ -75,7 +75,7 @@ export default function Home() {
         const section = document.getElementById(sections[i]);
         if (section) {
           const rect = section.getBoundingClientRect();
-          if (rect.top <= 150 && rect.bottom >= 150) {
+          if (rect.top <= 160 && rect.bottom >= 160) {
             setActiveSection(sections[i]);
           }
         }
@@ -88,14 +88,10 @@ export default function Home() {
 
   // Disable scrolling when menu open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    document.body.style.overflow = menuOpen ? "hidden" : "auto";
   }, [menuOpen]);
 
-  // Mouse Move Glow Tracking
+  // Mouse Move Glow
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       setMousePos({ x: e.clientX, y: e.clientY });
@@ -122,17 +118,17 @@ export default function Home() {
     return (
       <div className="h-screen w-full bg-black flex items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 -z-10">
-          <div className="absolute top-[-200px] left-[-200px] w-[500px] h-[500px] bg-purple-500/30 blur-[140px] rounded-full animate-pulse" />
-          <div className="absolute bottom-[-200px] right-[-200px] w-[500px] h-[500px] bg-fuchsia-500/20 blur-[140px] rounded-full animate-pulse" />
+          <div className="absolute top-[-200px] left-[-200px] w-[520px] h-[520px] bg-purple-500/30 blur-[150px] rounded-full animate-pulse" />
+          <div className="absolute bottom-[-200px] right-[-200px] w-[520px] h-[520px] bg-fuchsia-500/20 blur-[150px] rounded-full animate-pulse" />
         </div>
 
         <motion.div
           initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9 }}
+          transition={{ duration: 0.8 }}
           className="z-10 text-center px-6"
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-purple-400 tracking-wide">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-purple-400 tracking-tight">
             Mohammed Ajmal Khan
           </h1>
 
@@ -143,7 +139,7 @@ export default function Home() {
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: "100%" }}
-            transition={{ duration: 2 }}
+            transition={{ duration: 1.8 }}
             className="h-[3px] bg-purple-500 mt-8 rounded-full"
           />
         </motion.div>
@@ -153,11 +149,11 @@ export default function Home() {
 
   return (
     <main className="relative bg-black text-white min-h-screen overflow-hidden">
-      {/* Mouse Follow Glow */}
+      {/* Mouse Glow Effect */}
       <div
-        className="pointer-events-none fixed inset-0 z-10 opacity-40 blur-[120px]"
+        className="pointer-events-none fixed inset-0 z-0"
         style={{
-          background: `radial-gradient(circle at ${mousePos.x}px ${mousePos.y}px, rgba(168,85,247,0.55), transparent 55%)`,
+          background: `radial-gradient(450px circle at ${mousePos.x}px ${mousePos.y}px, rgba(168, 85, 247, 0.18), transparent 60%)`,
         }}
       />
 
@@ -171,45 +167,35 @@ export default function Home() {
           fpsLimit: 60,
           particles: {
             number: {
-              value: 120,
+              value: 70,
               density: { enable: true, area: 900 },
             },
             color: { value: "#a855f7" },
             links: {
               enable: true,
               color: "#a855f7",
-              distance: 150,
-              opacity: 0.6,
+              distance: 140,
+              opacity: 0.35,
               width: 1,
             },
             move: {
               enable: true,
-              speed: 2.2,
+              speed: 1.5,
               direction: "none",
               outModes: { default: "out" },
             },
-            opacity: { value: 0.9 },
-            size: { value: { min: 1, max: 4 } },
-          },
-          interactivity: {
-            events: {
-              onHover: { enable: true, mode: "repulse" },
-              onClick: { enable: true, mode: "push" },
-            },
-            modes: {
-              repulse: { distance: 140, duration: 0.4 },
-              push: { quantity: 3 },
-            },
+            opacity: { value: 0.55 },
+            size: { value: { min: 1, max: 3 } },
           },
           detectRetina: true,
         }}
-        className="absolute inset-0 z-0 opacity-100"
+        className="absolute inset-0 z-0 opacity-70"
       />
 
-      {/* Glow Background */}
+      {/* Background Glow Blobs */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[160px]" />
-        <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-fuchsia-500/20 rounded-full blur-[160px]" />
+        <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[170px]" />
+        <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-fuchsia-500/20 rounded-full blur-[170px]" />
       </div>
 
       {/* Scroll Progress Bar */}
@@ -219,14 +205,14 @@ export default function Home() {
       />
 
       {/* Navbar */}
-      <header className="fixed top-0 w-full z-50 bg-black/70 backdrop-blur border-b border-white/10">
+      <header className="fixed top-0 w-full z-50 bg-black/65 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 relative z-20">
-          <h1 className="text-xl font-bold">
+          <h1 className="text-xl font-bold tracking-tight">
             Ajmal<span className="text-purple-400">.</span>
           </h1>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex gap-8 text-gray-300 text-sm font-medium">
+          <nav className="hidden md:flex gap-10 text-gray-300 text-sm font-medium">
             <NavItem name="Home" id="home" active={activeSection} />
             <NavItem name="About" id="about" active={activeSection} />
             <NavItem name="Skills" id="skills" active={activeSection} />
@@ -237,7 +223,7 @@ export default function Home() {
           {/* Desktop Button */}
           <a
             href="#contact"
-            className="hidden md:block px-4 py-2 rounded-xl bg-purple-500 text-black font-semibold hover:bg-white transition"
+            className="hidden md:block px-5 py-2 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition shadow-lg shadow-purple-500/20"
           >
             Hire Me
           </a>
@@ -255,14 +241,14 @@ export default function Home() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -30 }}
+              initial={{ opacity: 0, y: -40 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0, y: -40 }}
               transition={{ duration: 0.3 }}
-              className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur border-b border-white/10 z-50"
+              className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 z-50"
             >
               <div className="flex items-center justify-between px-6 py-4">
-                <h1 className="text-xl font-bold">
+                <h1 className="text-xl font-bold tracking-tight">
                   Ajmal<span className="text-purple-400">.</span>
                 </h1>
 
@@ -274,7 +260,7 @@ export default function Home() {
                 </button>
               </div>
 
-              <div className="flex flex-col gap-5 px-6 pb-6 text-gray-200 text-lg font-medium">
+              <div className="flex flex-col gap-6 px-6 pb-8 text-gray-200 text-lg font-medium">
                 <button
                   onClick={() => handleMobileNavClick("home")}
                   className="text-left hover:text-purple-400 transition"
@@ -313,7 +299,7 @@ export default function Home() {
                 <a
                   href="#contact"
                   onClick={() => setMenuOpen(false)}
-                  className="mt-2 px-4 py-3 rounded-xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center"
+                  className="mt-3 px-5 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center shadow-lg shadow-purple-500/20"
                 >
                   Hire Me
                 </a>
@@ -324,23 +310,21 @@ export default function Home() {
       </header>
 
       {/* Hero */}
-      <section
-        id="home"
-        className="relative z-10 pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6"
-      >
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+      <section id="home" className="relative z-10 pt-32 pb-20 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
           {/* Left */}
           <motion.div
             initial={{ opacity: 0, x: -70 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.9 }}
           >
-            <p className="text-purple-400 font-semibold mb-2">
+            <p className="text-purple-400 font-semibold mb-3 text-sm sm:text-base">
               👋 Hello, I’m
             </p>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-purple-400 whitespace-nowrap">
-              Mohammed Ajmal Khan
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-purple-400 tracking-tight">
+              Mohammed Ajmal{" "}
+              <span className="whitespace-nowrap">Khan</span>
             </h2>
 
             <motion.p
@@ -348,28 +332,28 @@ export default function Home() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="mt-4 text-gray-200 text-base sm:text-lg font-semibold"
+              className="mt-5 text-gray-100 text-base sm:text-lg font-semibold"
             >
               {roles[roleIndex]}
             </motion.p>
 
             <p className="mt-6 text-gray-400 leading-relaxed text-sm sm:text-base max-w-xl">
-              I craft modern, responsive, high-performance web applications and
-              sharpen my cybersecurity skills to build systems that are not only
-              beautiful, but secure, scalable, and production-ready.
+              I craft premium web experiences with modern UI/UX and strong full-stack
+              development skills. Alongside development, I actively explore cybersecurity
+              to build applications that are not only beautiful — but resilient.
             </p>
 
             <div className="flex gap-4 mt-8 flex-wrap">
               <a
                 href="#projects"
-                className="px-5 py-3 rounded-xl bg-purple-500 text-black font-semibold hover:bg-white transition"
+                className="px-6 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition shadow-lg shadow-purple-500/20"
               >
                 View Projects
               </a>
 
               <a
                 href="#contact"
-                className="px-5 py-3 rounded-xl border border-purple-500 text-purple-400 font-semibold hover:bg-purple-500 hover:text-black transition"
+                className="px-6 py-3 rounded-2xl border border-purple-500 text-purple-400 font-semibold hover:bg-purple-500 hover:text-black transition"
               >
                 Contact
               </a>
@@ -398,23 +382,23 @@ export default function Home() {
             initial={{ opacity: 0, x: 70 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.9 }}
-            className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-lg"
+            className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-purple-500/10"
           >
-            <h3 className="text-xl sm:text-2xl font-bold text-purple-400">
+            <h3 className="text-xl sm:text-2xl font-bold text-purple-400 tracking-tight">
               Cyber + Development
             </h3>
 
-            <p className="mt-3 text-gray-300 leading-relaxed text-sm sm:text-base">
-              Combining full-stack development with cybersecurity knowledge to
-              engineer secure, premium digital experiences.
+            <p className="mt-4 text-gray-300 leading-relaxed text-sm sm:text-base">
+              Blending full-stack development with cybersecurity knowledge to engineer
+              secure, scalable and premium digital products.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 mt-6">
+            <div className="grid grid-cols-2 gap-4 mt-7">
               {["⚡ Full Stack", "🔐 Cybersecurity", "🚀 Projects", "🎯 Learning"].map(
                 (item) => (
                   <div
                     key={item}
-                    className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4 text-center hover:scale-105 transition text-sm sm:text-base"
+                    className="bg-purple-500/10 border border-purple-500/20 rounded-2xl p-4 text-center hover:scale-105 transition text-sm sm:text-base"
                   >
                     {item}
                   </div>
@@ -427,23 +411,19 @@ export default function Home() {
 
       {/* About */}
       <Section id="about" title="About Me">
-        <p className="mt-6 text-gray-300 leading-relaxed max-w-3xl text-sm sm:text-base">
-          Hi, I’m{" "}
-          <span className="text-purple-400 font-semibold">
-            Mohammed Ajmal Khan
-          </span>
-          — a developer obsessed with crafting sleek, modern web applications
-          that feel smooth, premium, and professional.
+        <p className="mt-5 text-gray-300 leading-relaxed max-w-4xl text-sm sm:text-base">
+          I’m Mohammed Ajmal Khan — a highly driven developer with a strong obsession for
+          modern UI/UX design, premium web interfaces, and performance-focused full-stack
+          engineering.
           <br />
           <br />
-          I specialize in frontend and backend development, and I’m actively
-          sharpening my cybersecurity knowledge to build systems that are not
-          just visually impressive, but also secure and reliable.
+          I thrive on building sleek, responsive applications that feel smooth, modern,
+          and polished — while also exploring cybersecurity to ensure my projects are
+          secure, reliable, and future-proof.
           <br />
           <br />
-          My goal is to master full-stack engineering, blend it with security
-          expertise, and create real-world digital products that are scalable,
-          impactful, and future-ready.
+          My goal is simple: to become a top-tier Full Stack Developer and Cybersecurity
+          Specialist who builds experiences that look elite, run fast, and stay unbreakable.
         </p>
       </Section>
 
@@ -470,21 +450,21 @@ export default function Home() {
         <div className="grid md:grid-cols-3 gap-6 mt-10">
           <ProjectCard
             title="🍔 Food Ordering App"
-            desc="A modern food ordering web app with menu browsing, cart system and smooth UI."
+            desc="A modern food ordering platform with cart, smooth UI, and scalable design."
             tech="React, Node.js, MongoDB"
             link="https://github.com/batman22-hacker"
           />
 
           <ProjectCard
             title="🔍 ReconX Website Scanner"
-            desc="A recon tool that scans websites and collects domain info for security analysis."
+            desc="A cybersecurity recon tool to scan websites and extract domain intelligence."
             tech="Python, Kali Linux, Nmap"
             link="https://github.com/batman22-hacker"
           />
 
           <ProjectCard
             title="🛡 Cybersecurity Event App"
-            desc="A platform to manage cybersecurity events, registrations, schedules, and participants."
+            desc="A platform for managing cybersecurity events, registrations and schedules."
             tech="Full Stack Project"
             link="https://github.com/batman22-hacker"
           />
@@ -493,13 +473,12 @@ export default function Home() {
 
       {/* Contact */}
       <Section id="contact" title="Contact">
-        <p className="mt-6 text-gray-300 text-sm sm:text-base">
-          Want to collaborate or hire me? Let’s connect and build something
-          legendary 🚀
+        <p className="mt-5 text-gray-300 text-sm sm:text-base">
+          Want to collaborate or hire me? Let’s build something insane 🚀
         </p>
 
-        <div className="mt-8 space-y-4 text-gray-300 text-sm sm:text-base">
-          <p className="flex items-center gap-2">
+        <div className="mt-8 space-y-5 text-gray-300 text-sm sm:text-base">
+          <p className="flex items-center gap-3">
             <Mail size={18} className="text-purple-400" />
             <a
               href="mailto:rk506391@gmail.com"
@@ -509,14 +488,14 @@ export default function Home() {
             </a>
           </p>
 
-          <p className="flex items-center gap-2">
+          <p className="flex items-center gap-3">
             <Phone size={18} className="text-purple-400" />
             <a href="tel:7702344610" className="text-purple-400 hover:underline">
               7702344610
             </a>
           </p>
 
-          <p className="flex items-center gap-2">
+          <p className="flex items-center gap-3">
             <Github size={18} className="text-purple-400" />
             <a
               href="https://github.com/batman22-hacker"
@@ -527,7 +506,7 @@ export default function Home() {
             </a>
           </p>
 
-          <p className="flex items-center gap-2">
+          <p className="flex items-center gap-3">
             <Linkedin size={18} className="text-purple-400" />
             <a
               href="https://www.linkedin.com/in/mohammed-ajmal-khan-0a8b7a304/"
@@ -571,7 +550,7 @@ function NavItem({
   return (
     <a
       href={`#${id}`}
-      className={`relative transition ${
+      className={`relative transition font-medium ${
         active === id ? "text-purple-400" : "text-gray-300"
       }`}
     >
@@ -598,14 +577,14 @@ function Section({
   return (
     <motion.section
       id={id}
-      className="relative z-10 py-14 sm:py-16 border-t border-white/10 px-4 sm:px-6"
-      initial={{ opacity: 0, y: 80 }}
+      className="relative z-10 py-20 border-t border-white/10 px-4 sm:px-6"
+      initial={{ opacity: 0, y: 70 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8 }}
       viewport={{ once: true }}
     >
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-bold text-purple-400">
+        <h2 className="text-2xl sm:text-3xl font-bold text-purple-400 tracking-tight">
           {title}
         </h2>
         {children}
@@ -619,11 +598,13 @@ function SkillCard({ title, skills }: { title: string; skills: string[] }) {
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
-      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition"
+      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition shadow-lg shadow-purple-500/5"
     >
-      <h3 className="text-lg sm:text-xl font-bold text-purple-400">{title}</h3>
+      <h3 className="text-lg sm:text-xl font-bold text-purple-400 tracking-tight">
+        {title}
+      </h3>
 
-      <div className="flex flex-wrap gap-2 mt-4">
+      <div className="flex flex-wrap gap-2 mt-5">
         {skills.map((skill, index) => (
           <span
             key={index}
@@ -652,20 +633,24 @@ function ProjectCard({
   return (
     <motion.div
       whileHover={{ scale: 1.05 }}
-      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition flex flex-col justify-between"
+      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition flex flex-col justify-between shadow-lg shadow-purple-500/5"
     >
       <div>
-        <h3 className="text-lg sm:text-xl font-bold text-purple-400">{title}</h3>
-        <p className="mt-3 text-gray-300 leading-relaxed text-sm sm:text-base">
+        <h3 className="text-lg sm:text-xl font-bold text-purple-400 tracking-tight">
+          {title}
+        </h3>
+
+        <p className="mt-4 text-gray-300 leading-relaxed text-sm sm:text-base">
           {desc}
         </p>
+
         <p className="mt-4 text-sm text-gray-400">Tech: {tech}</p>
       </div>
 
       <a
         href={link}
         target="_blank"
-        className="mt-6 inline-block px-4 py-2 rounded-xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center"
+        className="mt-7 inline-block px-4 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center shadow-lg shadow-purple-500/20"
       >
         View GitHub
       </a>
