@@ -151,7 +151,7 @@ export default function Home() {
     <main className="relative bg-black text-white min-h-screen overflow-hidden">
       {/* Mouse Glow Effect */}
       <div
-        className="pointer-events-none fixed inset-0 z-0"
+        className="pointer-events-none fixed inset-0 z-[1]"
         style={{
           background: `radial-gradient(450px circle at ${mousePos.x}px ${mousePos.y}px, rgba(168, 85, 247, 0.18), transparent 60%)`,
         }}
@@ -189,7 +189,7 @@ export default function Home() {
           },
           detectRetina: true,
         }}
-        className="absolute inset-0 z-0 opacity-70"
+        className="absolute inset-0 z-[0] opacity-70 pointer-events-none"
       />
 
       {/* Background Glow Blobs */}
@@ -200,14 +200,20 @@ export default function Home() {
 
       {/* Scroll Progress Bar */}
       <div
-        className="fixed top-0 left-0 h-[4px] bg-purple-500 z-[999]"
+        className="fixed top-0 left-0 h-[4px] bg-purple-500 z-[9999]"
         style={{ width: `${scrollProgress}%` }}
       />
 
       {/* Navbar */}
-      <header className="fixed top-0 w-full z-50 bg-black/65 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 relative z-20">
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+      <header className="fixed top-0 w-full z-[9999] bg-black/70 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 relative">
+          <h1
+            className="text-lg sm:text-xl font-bold tracking-tight text-white select-none"
+            style={{
+              transform: "translateZ(0)",
+              textShadow: "0px 0px 18px rgba(168,85,247,0.45)",
+            }}
+          >
             Mohammed <span className="text-purple-400">Ajmal</span> Khan
           </h1>
 
@@ -245,7 +251,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -40 }}
               transition={{ duration: 0.3 }}
-              className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 z-50"
+              className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 z-[9999]"
             >
               <div className="flex items-center justify-between px-6 py-4">
                 <h1 className="text-lg font-bold tracking-tight text-white">
@@ -522,7 +528,7 @@ export default function Home() {
       {showScrollTop && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 bg-purple-500 text-black p-3 rounded-full shadow-lg hover:bg-white transition z-50"
+          className="fixed bottom-6 right-6 bg-purple-500 text-black p-3 rounded-full shadow-lg hover:bg-white transition z-[9999]"
         >
           <ArrowUp />
         </button>
