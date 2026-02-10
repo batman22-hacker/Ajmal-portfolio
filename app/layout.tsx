@@ -1,24 +1,22 @@
+import type { Metadata } from "next";
 import "./globals.css";
-import { Space_Grotesk } from "next/font/google";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-export const metadata = {
-  title: "Ajmal Portfolio",
-  description: "Mohammed Ajmal Khan Portfolio",
+export const metadata: Metadata = {
+  title: "Mohammed Ajmal Khan | Portfolio",
+  description:
+    "Portfolio of Mohammed Ajmal Khan - Full Stack Developer & Cybersecurity Learner",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="en">
-      <body className={spaceGrotesk.className}>{children}</body>
+      <body className="bg-black text-white antialiased scroll-smooth">
+        {children}
+      </body>
     </html>
   );
 }
