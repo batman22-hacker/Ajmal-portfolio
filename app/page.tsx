@@ -22,8 +22,6 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState("home");
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  // Mouse Glow
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const roles = [
@@ -37,111 +35,73 @@ export default function Home() {
 
   const [roleIndex, setRoleIndex] = useState(0);
 
-  // Particles Init
+  /* Particles Init */
   const particlesInit = useCallback(async (engine: Engine) => {
     await loadSlim(engine);
   }, []);
 
-  // Welcome Loader
+  /* Loader */
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2200);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setLoading(false), 2200);
+    return () => clearTimeout(t);
   }, []);
 
-  // Rotating Role Text
+  /* Role rotation */
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % roles.length);
-    }, 1800);
-
-    return () => clearInterval(interval);
+    const i = setInterval(
+      () => setRoleIndex((p) => (p + 1) % roles.length),
+      1800
+    );
+    return () => clearInterval(i);
   }, []);
 
-  // Scroll progress + active section + scroll top button
+  /* Scroll tracking */
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight =
+    const onScroll = () => {
+      const y = window.scrollY;
+      const h =
         document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress((y / h) * 100);
+      setShowScrollTop(y > 350);
 
-      const progress = (scrollTop / docHeight) * 100;
-      setScrollProgress(progress);
-
-      setShowScrollTop(scrollTop > 350);
-
-      const sections = ["home", "about", "skills", "projects", "contact"];
-
-      for (let i = 0; i < sections.length; i++) {
-        const section = document.getElementById(sections[i]);
-        if (section) {
-          const rect = section.getBoundingClientRect();
-          if (rect.top <= 160 && rect.bottom >= 160) {
-            setActiveSection(sections[i]);
-          }
-        }
-      }
+      ["home", "about", "skills", "projects", "contact"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.top <= 160 && r.bottom >= 160) setActiveSection(id);
+      });
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Disable scrolling when menu open
+  /* Mouse glow */
+  useEffect(() => {
+    const move = (e: MouseEvent) =>
+      setMousePos({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", move);
+    return () => window.removeEventListener("mousemove", move);
+  }, []);
+
+  /* Disable scroll on menu */
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "auto";
   }, [menuOpen]);
 
-  // Mouse Move Glow
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
-  // Scroll To Top
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleMobileNavClick = (id: string) => {
-    setMenuOpen(false);
-    setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }, 200);
-  };
-
-  // Loader Screen
   if (loading) {
     return (
-      <div className="h-screen w-full bg-black flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute top-[-200px] left-[-200px] w-[520px] h-[520px] bg-purple-500/30 blur-[150px] rounded-full animate-pulse" />
-          <div className="absolute bottom-[-200px] right-[-200px] w-[520px] h-[520px] bg-fuchsia-500/20 blur-[150px] rounded-full animate-pulse" />
-        </div>
-
+      <div className="h-screen w-full bg-black flex items-center justify-center">
         <motion.div
-          initial={{ opacity: 0, scale: 0.7 }}
+          initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8 }}
-          className="z-10 text-center px-6"
+          className="text-center"
         >
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-purple-400 tracking-tight">
+          <h1 className="text-4xl font-bold text-purple-400">
             Mohammed Ajmal Khan
           </h1>
-
-          <p className="mt-4 text-gray-400 text-base sm:text-lg">
-            Welcome to my portfolio
-          </p>
-
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: "100%" }}
-            transition={{ duration: 1.8 }}
-            className="h-[3px] bg-purple-500 mt-8 rounded-full"
-          />
+          <div className="h-[3px] bg-purple-500 mt-6 rounded-full animate-pulse" />
         </motion.div>
       </div>
     );
@@ -149,26 +109,24 @@ export default function Home() {
 
   return (
     <main className="relative bg-black text-white min-h-screen overflow-hidden">
-      {/* Mouse Glow Effect */}
+      {/* Mouse Glow */}
       <div
-        className="pointer-events-none fixed inset-0 z-0"
+        className="pointer-events-none fixed inset-0 -z-10"
         style={{
-          background: `radial-gradient(450px circle at ${mousePos.x}px ${mousePos.y}px, rgba(168, 85, 247, 0.18), transparent 60%)`,
+          background: `radial-gradient(450px circle at ${mousePos.x}px ${mousePos.y}px, rgba(168,85,247,0.18), transparent 60%)`,
         }}
       />
 
-      {/* Particles Background */}
+      {/* Particles */}
       <Particles
-        id="tsparticles"
         init={particlesInit}
+        className="absolute inset-0 z-0"
         options={{
-          fullScreen: { enable: false },
-          background: { color: "transparent" },
-          fpsLimit: 60,
+          fullScreen: false,
           particles: {
             number: {
               value: 70,
-              density: { enable: true, area: 900 },
+              density: { enable: true, width: 900, height: 900 },
             },
             color: { value: "#a855f7" },
             links: {
@@ -178,62 +136,47 @@ export default function Home() {
               opacity: 0.35,
               width: 1,
             },
-            move: {
-              enable: true,
-              speed: 1.5,
-              direction: "none",
-              outModes: { default: "out" },
-            },
+            move: { enable: true, speed: 1.5 },
             opacity: { value: 0.55 },
             size: { value: { min: 1, max: 3 } },
           },
-          detectRetina: true,
         }}
-        className="absolute inset-0 z-0 opacity-70"
       />
 
-      {/* Background Glow Blobs */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[170px]" />
-        <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-fuchsia-500/20 rounded-full blur-[170px]" />
-      </div>
-
-      {/* Scroll Progress Bar */}
+      {/* Progress Bar */}
       <div
-        className="fixed top-0 left-0 h-[4px] bg-purple-500 z-[999]"
+        className="fixed top-0 left-0 h-[3px] bg-purple-500 z-[999]"
         style={{ width: `${scrollProgress}%` }}
       />
 
       {/* Navbar */}
-      <header className="fixed top-0 w-full z-50 bg-black/65 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 relative z-20">
-          <h1 className="text-xl font-bold tracking-tight">
-            Ajmal<span className="text-purple-400">.</span>
+      <header className="fixed top-0 w-full z-50 bg-black/70 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-6xl mx-auto flex justify-between items-center px-6 py-4">
+          <h1 className="font-bold text-lg text-purple-400 whitespace-nowrap">
+            Mohammed Ajmal Khan
           </h1>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex gap-10 text-gray-300 text-sm font-medium">
-            <NavItem name="Home" id="home" active={activeSection} />
-            <NavItem name="About" id="about" active={activeSection} />
-            <NavItem name="Skills" id="skills" active={activeSection} />
-            <NavItem name="Projects" id="projects" active={activeSection} />
-            <NavItem name="Contact" id="contact" active={activeSection} />
+          <nav className="hidden md:flex gap-8 text-sm">
+            {["home", "about", "skills", "projects", "contact"].map((id) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={`${
+                  activeSection === id
+                    ? "text-purple-400"
+                    : "text-gray-300"
+                } hover:text-purple-400 transition`}
+              >
+                {id.charAt(0).toUpperCase() + id.slice(1)}
+              </a>
+            ))}
           </nav>
 
-          {/* Desktop Button */}
-          <a
-            href="#contact"
-            className="hidden md:block px-5 py-2 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition shadow-lg shadow-purple-500/20"
-          >
-            Hire Me
-          </a>
-
-          {/* Mobile Hamburger */}
           <button
             onClick={() => setMenuOpen(true)}
-            className="md:hidden text-gray-300 hover:text-purple-400 transition"
+            className="md:hidden"
           >
-            <Menu size={28} />
+            <Menu />
           </button>
         </div>
 
@@ -241,330 +184,104 @@ export default function Home() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -40 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -40 }}
-              transition={{ duration: 0.3 }}
-              className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 z-50"
+              initial={{ y: -30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -30, opacity: 0 }}
+              className="md:hidden bg-black px-6 pb-6"
             >
-              <div className="flex items-center justify-between px-6 py-4">
-                <h1 className="text-xl font-bold tracking-tight">
-                  Ajmal<span className="text-purple-400">.</span>
-                </h1>
-
+              {["home", "about", "skills", "projects", "contact"].map((id) => (
                 <button
-                  onClick={() => setMenuOpen(false)}
-                  className="text-gray-300 hover:text-purple-400 transition"
+                  key={id}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    document
+                      .getElementById(id)
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="block py-3 text-left w-full text-gray-300 hover:text-purple-400"
                 >
-                  <X size={28} />
+                  {id.toUpperCase()}
                 </button>
-              </div>
-
-              <div className="flex flex-col gap-6 px-6 pb-8 text-gray-200 text-lg font-medium">
-                <button
-                  onClick={() => handleMobileNavClick("home")}
-                  className="text-left hover:text-purple-400 transition"
-                >
-                  Home
-                </button>
-
-                <button
-                  onClick={() => handleMobileNavClick("about")}
-                  className="text-left hover:text-purple-400 transition"
-                >
-                  About
-                </button>
-
-                <button
-                  onClick={() => handleMobileNavClick("skills")}
-                  className="text-left hover:text-purple-400 transition"
-                >
-                  Skills
-                </button>
-
-                <button
-                  onClick={() => handleMobileNavClick("projects")}
-                  className="text-left hover:text-purple-400 transition"
-                >
-                  Projects
-                </button>
-
-                <button
-                  onClick={() => handleMobileNavClick("contact")}
-                  className="text-left hover:text-purple-400 transition"
-                >
-                  Contact
-                </button>
-
-                <a
-                  href="#contact"
-                  onClick={() => setMenuOpen(false)}
-                  className="mt-3 px-5 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center shadow-lg shadow-purple-500/20"
-                >
-                  Hire Me
-                </a>
-              </div>
+              ))}
+              <button
+                onClick={() => setMenuOpen(false)}
+                className="absolute top-4 right-4"
+              >
+                <X />
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
       {/* Hero */}
-      <section id="home" className="relative z-10 pt-32 pb-20 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
-          {/* Left */}
-          <motion.div
-            initial={{ opacity: 0, x: -70 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9 }}
+      <section
+        id="home"
+        className="pt-40 pb-24 max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16"
+      >
+        <div>
+          <h2 className="text-5xl font-extrabold text-purple-400 whitespace-nowrap">
+            Mohammed Ajmal Khan
+          </h2>
+
+          <motion.p
+            key={roleIndex}
+            className="mt-5 text-lg font-semibold text-gray-200"
           >
-            <p className="text-purple-400 font-semibold mb-3 text-sm sm:text-base">
-              👋 Hello, I’m
-            </p>
+            {roles[roleIndex]}
+          </motion.p>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-purple-400 tracking-tight">
-              Mohammed Ajmal{" "}
-              <span className="whitespace-nowrap">Khan</span>
-            </h2>
-
-            <motion.p
-              key={roleIndex}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="mt-5 text-gray-100 text-base sm:text-lg font-semibold"
-            >
-              {roles[roleIndex]}
-            </motion.p>
-
-            <p className="mt-6 text-gray-400 leading-relaxed text-sm sm:text-base max-w-xl">
-              I craft premium web experiences with modern UI/UX and strong full-stack
-              development skills. Alongside development, I actively explore cybersecurity
-              to build applications that are not only beautiful — but resilient.
-            </p>
-
-            <div className="flex gap-4 mt-8 flex-wrap">
-              <a
-                href="#projects"
-                className="px-6 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition shadow-lg shadow-purple-500/20"
-              >
-                View Projects
-              </a>
-
-              <a
-                href="#contact"
-                className="px-6 py-3 rounded-2xl border border-purple-500 text-purple-400 font-semibold hover:bg-purple-500 hover:text-black transition"
-              >
-                Contact
-              </a>
-            </div>
-
-            <div className="flex gap-6 mt-8 text-gray-400">
-              <a href="https://github.com/batman22-hacker" target="_blank">
-                <Github className="hover:text-purple-400 transition" />
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/mohammed-ajmal-khan-0a8b7a304/"
-                target="_blank"
-              >
-                <Linkedin className="hover:text-purple-400 transition" />
-              </a>
-
-              <a href="mailto:rk506391@gmail.com">
-                <Mail className="hover:text-purple-400 transition" />
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 70 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9 }}
-            className="bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-purple-500/10"
-          >
-            <h3 className="text-xl sm:text-2xl font-bold text-purple-400 tracking-tight">
-              Cyber + Development
-            </h3>
-
-            <p className="mt-4 text-gray-300 leading-relaxed text-sm sm:text-base">
-              Blending full-stack development with cybersecurity knowledge to engineer
-              secure, scalable and premium digital products.
-            </p>
-
-            <div className="grid grid-cols-2 gap-4 mt-7">
-              {["⚡ Full Stack", "🔐 Cybersecurity", "🚀 Projects", "🎯 Learning"].map(
-                (item) => (
-                  <div
-                    key={item}
-                    className="bg-purple-500/10 border border-purple-500/20 rounded-2xl p-4 text-center hover:scale-105 transition text-sm sm:text-base"
-                  >
-                    {item}
-                  </div>
-                )
-              )}
-            </div>
-          </motion.div>
+          <p className="mt-6 text-gray-400 max-w-xl">
+            I craft premium, Apple-grade web experiences with modern UI,
+            strong full-stack architecture, and cybersecurity-first thinking.
+          </p>
         </div>
       </section>
 
       {/* About */}
       <Section id="about" title="About Me">
-        <p className="mt-5 text-gray-300 leading-relaxed max-w-4xl text-sm sm:text-base">
-          I’m Mohammed Ajmal Khan — a highly driven developer with a strong obsession for
-          modern UI/UX design, premium web interfaces, and performance-focused full-stack
-          engineering.
-          <br />
-          <br />
-          I thrive on building sleek, responsive applications that feel smooth, modern,
-          and polished — while also exploring cybersecurity to ensure my projects are
-          secure, reliable, and future-proof.
-          <br />
-          <br />
-          My goal is simple: to become a top-tier Full Stack Developer and Cybersecurity
-          Specialist who builds experiences that look elite, run fast, and stay unbreakable.
+        <p className="max-w-4xl text-gray-300">
+          I’m <span className="text-purple-400 font-semibold">Mohammed Ajmal Khan</span>, a
+          developer obsessed with elite UI/UX, performance-focused full-stack systems,
+          and security-driven engineering. I build products that feel premium,
+          load fast, and stay resilient.
         </p>
       </Section>
 
       {/* Skills */}
       <Section id="skills" title="Skills">
-        <div className="grid md:grid-cols-3 gap-6 mt-10">
-          <SkillCard
-            title="Frontend"
-            skills={["HTML", "CSS", "JavaScript", "React.js", "Tailwind CSS"]}
-          />
-          <SkillCard
-            title="Backend"
-            skills={["Node.js", "Express.js", "MongoDB", "REST API"]}
-          />
-          <SkillCard
-            title="Cybersecurity"
-            skills={["Kali Linux", "Nmap", "Burp Suite", "Website Recon"]}
-          />
-        </div>
-      </Section>
-
-      {/* Projects */}
-      <Section id="projects" title="Projects">
-        <div className="grid md:grid-cols-3 gap-6 mt-10">
-          <ProjectCard
-            title="🍔 Food Ordering App"
-            desc="A modern food ordering platform with cart, smooth UI, and scalable design."
-            tech="React, Node.js, MongoDB"
-            link="https://github.com/batman22-hacker"
-          />
-
-          <ProjectCard
-            title="🔍 ReconX Website Scanner"
-            desc="A cybersecurity recon tool to scan websites and extract domain intelligence."
-            tech="Python, Kali Linux, Nmap"
-            link="https://github.com/batman22-hacker"
-          />
-
-          <ProjectCard
-            title="🛡 Cybersecurity Event App"
-            desc="A platform for managing cybersecurity events, registrations and schedules."
-            tech="Full Stack Project"
-            link="https://github.com/batman22-hacker"
-          />
+        <div className="grid md:grid-cols-3 gap-6">
+          <SkillCard title="Frontend" skills={["HTML", "CSS", "React", "Tailwind"]} />
+          <SkillCard title="Backend" skills={["Node.js", "Express", "MongoDB"]} />
+          <SkillCard title="Cybersecurity" skills={["Kali", "Nmap", "Burp Suite"]} />
         </div>
       </Section>
 
       {/* Contact */}
       <Section id="contact" title="Contact">
-        <p className="mt-5 text-gray-300 text-sm sm:text-base">
-          Want to collaborate or hire me? Let’s build something insane 🚀
-        </p>
-
-        <div className="mt-8 space-y-5 text-gray-300 text-sm sm:text-base">
-          <p className="flex items-center gap-3">
-            <Mail size={18} className="text-purple-400" />
-            <a
-              href="mailto:rk506391@gmail.com"
-              className="text-purple-400 hover:underline"
-            >
-              rk506391@gmail.com
-            </a>
-          </p>
-
-          <p className="flex items-center gap-3">
-            <Phone size={18} className="text-purple-400" />
-            <a href="tel:7702344610" className="text-purple-400 hover:underline">
-              7702344610
-            </a>
-          </p>
-
-          <p className="flex items-center gap-3">
-            <Github size={18} className="text-purple-400" />
-            <a
-              href="https://github.com/batman22-hacker"
-              target="_blank"
-              className="text-purple-400 hover:underline"
-            >
-              batman22-hacker
-            </a>
-          </p>
-
-          <p className="flex items-center gap-3">
-            <Linkedin size={18} className="text-purple-400" />
-            <a
-              href="https://www.linkedin.com/in/mohammed-ajmal-khan-0a8b7a304/"
-              target="_blank"
-              className="text-purple-400 hover:underline"
-            >
-              Mohammed Ajmal Khan
-            </a>
-          </p>
+        <div className="space-y-4">
+          <p className="flex gap-3"><Mail className="text-purple-400" /> rk506391@gmail.com</p>
+          <p className="flex gap-3"><Phone className="text-purple-400" /> 7702344610</p>
         </div>
       </Section>
 
-      {/* Scroll To Top */}
       {showScrollTop && (
         <button
-          onClick={scrollToTop}
-          className="fixed bottom-6 right-6 bg-purple-500 text-black p-3 rounded-full shadow-lg hover:bg-white transition z-50"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-6 right-6 bg-purple-500 text-black p-3 rounded-full"
         >
           <ArrowUp />
         </button>
       )}
 
-      {/* Footer */}
-      <footer className="relative z-10 py-6 text-center text-gray-500 border-t border-white/10 px-6">
-        © {new Date().getFullYear()} Mohammed Ajmal Khan | All Rights Reserved
+      <footer className="py-6 text-center text-gray-500">
+        © {new Date().getFullYear()} Mohammed Ajmal Khan
       </footer>
     </main>
   );
 }
 
-/* Navbar Item */
-function NavItem({
-  name,
-  id,
-  active,
-}: {
-  name: string;
-  id: string;
-  active: string;
-}) {
-  return (
-    <a
-      href={`#${id}`}
-      className={`relative transition font-medium ${
-        active === id ? "text-purple-400" : "text-gray-300"
-      }`}
-    >
-      {name}
-      <span
-        className={`absolute left-0 -bottom-1 h-[2px] bg-purple-400 transition-all duration-500 ${
-          active === id ? "w-full" : "w-0"
-        }`}
-      />
-    </a>
-  );
-}
-
-/* Section Wrapper */
+/* Components */
 function Section({
   id,
   title,
@@ -575,85 +292,30 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <motion.section
-      id={id}
-      className="relative z-10 py-20 border-t border-white/10 px-4 sm:px-6"
-      initial={{ opacity: 0, y: 70 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
-      viewport={{ once: true }}
-    >
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-2xl sm:text-3xl font-bold text-purple-400 tracking-tight">
-          {title}
-        </h2>
-        {children}
-      </div>
-    </motion.section>
+    <section id={id} className="py-20 max-w-6xl mx-auto px-6">
+      <h2 className="text-3xl font-bold text-purple-400 mb-6">{title}</h2>
+      {children}
+    </section>
   );
 }
 
-/* Skill Card */
-function SkillCard({ title, skills }: { title: string; skills: string[] }) {
+function SkillCard({
+  title,
+  skills,
+}: {
+  title: string;
+  skills: string[];
+}) {
   return (
-    <motion.div
-      whileHover={{ scale: 1.05 }}
-      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition shadow-lg shadow-purple-500/5"
-    >
-      <h3 className="text-lg sm:text-xl font-bold text-purple-400 tracking-tight">
-        {title}
-      </h3>
-
-      <div className="flex flex-wrap gap-2 mt-5">
-        {skills.map((skill, index) => (
-          <span
-            key={index}
-            className="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-gray-200 text-sm"
-          >
-            {skill}
+    <div className="bg-white/5 p-6 rounded-3xl border border-white/10">
+      <h3 className="text-purple-400 font-semibold">{title}</h3>
+      <div className="flex flex-wrap gap-2 mt-4">
+        {skills.map((s) => (
+          <span key={s} className="text-sm bg-purple-500/10 px-3 py-1 rounded-full">
+            {s}
           </span>
         ))}
       </div>
-    </motion.div>
-  );
-}
-
-/* Project Card */
-function ProjectCard({
-  title,
-  desc,
-  tech,
-  link,
-}: {
-  title: string;
-  desc: string;
-  tech: string;
-  link: string;
-}) {
-  return (
-    <motion.div
-      whileHover={{ scale: 1.05 }}
-      className="bg-white/5 border border-white/10 rounded-3xl p-6 hover:border-purple-400 transition flex flex-col justify-between shadow-lg shadow-purple-500/5"
-    >
-      <div>
-        <h3 className="text-lg sm:text-xl font-bold text-purple-400 tracking-tight">
-          {title}
-        </h3>
-
-        <p className="mt-4 text-gray-300 leading-relaxed text-sm sm:text-base">
-          {desc}
-        </p>
-
-        <p className="mt-4 text-sm text-gray-400">Tech: {tech}</p>
-      </div>
-
-      <a
-        href={link}
-        target="_blank"
-        className="mt-7 inline-block px-4 py-3 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition text-center shadow-lg shadow-purple-500/20"
-      >
-        View GitHub
-      </a>
-    </motion.div>
+    </div>
   );
 }
