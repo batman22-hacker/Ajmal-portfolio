@@ -1,20 +1,10 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Github,
-  Linkedin,
-  Mail,
-  Phone,
-  ArrowUp,
-  Menu,
-  X,
-} from "lucide-react";
+import { Github, Linkedin, Mail, Phone, ArrowUp, Menu, X } from "lucide-react";
 
 import Particles from "@tsparticles/react";
-import { loadSlim } from "@tsparticles/slim";
-import type { Engine } from "@tsparticles/engine";
 
 export default function Home() {
   const [loading, setLoading] = useState(true);
@@ -23,7 +13,6 @@ export default function Home() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Mouse Glow
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const roles = [
@@ -37,18 +26,11 @@ export default function Home() {
 
   const [roleIndex, setRoleIndex] = useState(0);
 
-  // Particles Init
-  const particlesInit = useCallback(async (engine: Engine) => {
-    await loadSlim(engine);
-  }, []);
-
-  // Welcome Loader
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 2200);
     return () => clearTimeout(timer);
   }, []);
 
-  // Rotating Role Text
   useEffect(() => {
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % roles.length);
@@ -57,7 +39,6 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Scroll progress + active section + scroll top button
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY;
@@ -86,12 +67,10 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Disable scrolling when menu open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "auto";
   }, [menuOpen]);
 
-  // Mouse Move Glow
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       setMousePos({ x: e.clientX, y: e.clientY });
@@ -101,7 +80,6 @@ export default function Home() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  // Scroll To Top
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -113,7 +91,6 @@ export default function Home() {
     }, 200);
   };
 
-  // Loader Screen
   if (loading) {
     return (
       <div className="h-screen w-full bg-black flex items-center justify-center relative overflow-hidden">
@@ -149,7 +126,7 @@ export default function Home() {
 
   return (
     <main className="relative bg-black text-white min-h-screen overflow-hidden">
-      {/* Mouse Glow Effect */}
+      {/* Mouse Glow */}
       <div
         className="pointer-events-none fixed inset-0 z-[1]"
         style={{
@@ -157,67 +134,63 @@ export default function Home() {
         }}
       />
 
-      {/* Particles Background */}
+      {/* Particles */}
       <Particles
         id="tsparticles"
-        init={particlesInit}
         options={{
           fullScreen: { enable: false },
           background: { color: { value: "transparent" } },
           fpsLimit: 60,
           particles: {
-            number: {
-              value: 70,
-              density: { enable: true },
-            },
+            number: { value: 70, density: { enable: true } },
             color: { value: "#a855f7" },
             links: {
               enable: true,
               color: "#a855f7",
               distance: 140,
-              opacity: 0.35,
+              opacity: 0.3,
               width: 1,
             },
             move: {
               enable: true,
-              speed: 1.5,
+              speed: 1.4,
               direction: "none",
               outModes: { default: "out" },
             },
-            opacity: { value: 0.55 },
+            opacity: { value: 0.5 },
             size: { value: { min: 1, max: 3 } },
           },
           detectRetina: true,
         }}
-        className="absolute inset-0 z-[0] opacity-70 pointer-events-none"
+        className="absolute inset-0 z-[0] opacity-60 pointer-events-none"
       />
 
-      {/* Background Glow Blobs */}
+      {/* Background Glow */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute top-[-250px] left-[-250px] w-[600px] h-[600px] bg-purple-500/20 rounded-full blur-[170px]" />
         <div className="absolute bottom-[-250px] right-[-250px] w-[600px] h-[600px] bg-fuchsia-500/20 rounded-full blur-[170px]" />
       </div>
 
-      {/* Scroll Progress Bar */}
+      {/* Scroll Progress */}
       <div
         className="fixed top-0 left-0 h-[4px] bg-purple-500 z-[9999]"
         style={{ width: `${scrollProgress}%` }}
       />
 
       {/* Navbar */}
-      <header className="fixed top-0 w-full z-[9999] bg-black/70 backdrop-blur-xl border-b border-white/10">
+      <header className="fixed top-0 w-full z-[9999] bg-black/80 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 relative">
           <h1
-            className="text-lg sm:text-xl font-bold tracking-tight text-white select-none"
+            className="text-lg sm:text-xl font-bold tracking-tight text-purple-400 select-none"
             style={{
               transform: "translateZ(0)",
-              textShadow: "0px 0px 18px rgba(168,85,247,0.45)",
+              WebkitFontSmoothing: "antialiased",
+              textShadow: "0px 0px 16px rgba(168,85,247,0.6)",
             }}
           >
-            Mohammed <span className="text-purple-400">Ajmal</span> Khan
+            Mohammed Ajmal Khan
           </h1>
 
-          {/* Desktop Nav */}
           <nav className="hidden md:flex gap-10 text-gray-300 text-sm font-medium">
             <NavItem name="Home" id="home" active={activeSection} />
             <NavItem name="About" id="about" active={activeSection} />
@@ -226,7 +199,6 @@ export default function Home() {
             <NavItem name="Contact" id="contact" active={activeSection} />
           </nav>
 
-          {/* Desktop Button */}
           <a
             href="#contact"
             className="hidden md:block px-5 py-2 rounded-2xl bg-purple-500 text-black font-semibold hover:bg-white transition shadow-lg shadow-purple-500/20"
@@ -234,7 +206,6 @@ export default function Home() {
             Hire Me
           </a>
 
-          {/* Mobile Hamburger */}
           <button
             onClick={() => setMenuOpen(true)}
             className="md:hidden text-gray-300 hover:text-purple-400 transition"
@@ -243,7 +214,6 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Mobile Menu */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -254,8 +224,8 @@ export default function Home() {
               className="md:hidden absolute top-0 left-0 w-full bg-black/95 backdrop-blur-xl border-b border-white/10 z-[9999]"
             >
               <div className="flex items-center justify-between px-6 py-4">
-                <h1 className="text-lg font-bold tracking-tight text-white">
-                  Mohammed <span className="text-purple-400">Ajmal</span> Khan
+                <h1 className="text-lg font-bold tracking-tight text-purple-400">
+                  Mohammed Ajmal Khan
                 </h1>
 
                 <button
@@ -318,7 +288,6 @@ export default function Home() {
       {/* Hero */}
       <section id="home" className="relative z-10 pt-32 pb-20 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-center">
-          {/* Left */}
           <motion.div
             initial={{ opacity: 0, x: -70 }}
             animate={{ opacity: 1, x: 0 }}
@@ -328,7 +297,7 @@ export default function Home() {
               👋 Hello, I’m
             </p>
 
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-purple-400 tracking-tight whitespace-nowrap">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-purple-400 tracking-tight">
               Mohammed Ajmal Khan
             </h2>
 
@@ -382,7 +351,6 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Right Card */}
           <motion.div
             initial={{ opacity: 0, x: 70 }}
             animate={{ opacity: 1, x: 0 }}
@@ -414,7 +382,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* About */}
       <Section id="about" title="About Me">
         <p className="mt-5 text-gray-300 leading-relaxed max-w-4xl text-sm sm:text-base">
           I’m Mohammed Ajmal Khan — a highly driven developer with a deep obsession for
@@ -422,17 +389,17 @@ export default function Home() {
           engineering.
           <br />
           <br />
-          I thrive on crafting sleek, responsive applications that feel smooth, futuristic,
-          and polished — while also exploring cybersecurity to ensure everything I build
-          is secure, resilient, and future-proof.
+          I thrive on crafting sleek, responsive applications that feel smooth,
+          futuristic, and polished — while also exploring cybersecurity to ensure
+          everything I build is secure, resilient, and future-proof.
           <br />
           <br />
           My mission is clear: to become a top-tier Full Stack Developer and Cybersecurity
-          Specialist who builds products that look elite, run insanely fast, and stay unbreakable.
+          Specialist who builds products that look elite, run insanely fast, and stay
+          unbreakable.
         </p>
       </Section>
 
-      {/* Skills */}
       <Section id="skills" title="Skills">
         <div className="grid md:grid-cols-3 gap-6 mt-10">
           <SkillCard
@@ -450,7 +417,6 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Projects */}
       <Section id="projects" title="Projects">
         <div className="grid md:grid-cols-3 gap-6 mt-10">
           <ProjectCard
@@ -476,7 +442,6 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Contact */}
       <Section id="contact" title="Contact">
         <p className="mt-5 text-gray-300 text-sm sm:text-base">
           Want to collaborate or hire me? Let’s build something insane 🚀
@@ -524,7 +489,6 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* Scroll To Top */}
       {showScrollTop && (
         <button
           onClick={scrollToTop}
@@ -534,7 +498,6 @@ export default function Home() {
         </button>
       )}
 
-      {/* Footer */}
       <footer className="relative z-10 py-6 text-center text-gray-500 border-t border-white/10 px-6">
         © {new Date().getFullYear()} Mohammed Ajmal Khan | All Rights Reserved
       </footer>
